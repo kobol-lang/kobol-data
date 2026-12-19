@@ -75,6 +75,7 @@ subprojects {
 
     tasks.withType<Test>().configureEach {
         useJUnitPlatform()
+        maxParallelForks = 1
     }
 
     tasks.named<Test>("test") {
@@ -89,6 +90,16 @@ subprojects {
             testClassesDirs = sourceSets.getByName("test").output.classesDirs
             classpath = sourceSets.getByName("test").runtimeClasspath
             javaLauncher.set(launcher(jvm))
+        }
+    }
+    extraTestTasks.zipWithNext().forEach { (earlier, later) ->
+        later.configure {
+            mustRunAfter(earlier)
+        }
+    }
+    if (extraTestTasks.isNotEmpty()) {
+        extraTestTasks.first().configure {
+            mustRunAfter(tasks.named<Test>("test"))
         }
     }
 

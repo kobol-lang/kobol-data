@@ -54,13 +54,17 @@ final class RabbitMqTestSupport {
     }
 
     static MessageEnvelope envelope(String id) {
+        return envelope(id, EXCHANGE, ROUTING_KEY);
+    }
+
+    static MessageEnvelope envelope(String id, String exchange, String routingKey) {
         return MessageEnvelope.builder(
                 id,
-                EXCHANGE,
+                exchange,
                 ("payload-" + id).getBytes(java.nio.charset.StandardCharsets.UTF_8),
                 Instant.parse("2026-12-07T10:15:30Z")
             )
-            .routingKey(ROUTING_KEY)
+            .routingKey(routingKey)
             .contentType("application/json")
             .headers(Collections.singletonMap("tenant", "acme"))
             .correlationId("corr-" + id)
@@ -84,6 +88,27 @@ final class RabbitMqTestSupport {
         } catch (Exception failure) {
             throw new IllegalStateException("Queue count failed for " + queue, failure);
         }
+    }
+
+    static void awaitBroker(RabbitMqConnectionSettings settings) {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(15L);
+        Exception lastFailure = null;
+        while (System.nanoTime() < deadline) {
+            try (Connection connection = settings.factory().newConnection()) {
+                if (connection.isOpen()) {
+                    return;
+                }
+            } catch (Exception failure) {
+                lastFailure = failure;
+                try {
+                    Thread.sleep(100L);
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                    throw new IllegalStateException("Interrupted while waiting for RabbitMQ", interrupted);
+                }
+            }
+        }
+        throw new IllegalStateException("RabbitMQ did not become ready within 15 seconds", lastFailure);
     }
 
     static void await(BooleanSupplier condition, String description) {

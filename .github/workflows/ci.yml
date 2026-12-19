@@ -78,4 +78,4 @@ jobs:
             17
           cache: gradle
       - name: Build and verify JVM matrix
-        run: bash ./gradlew clean build verifyBytecode publishToMavenLocal --console=plain
+        run: bash ./gradlew clean build verifyBytecode publishToMavenLocal --max-workers=1 --console=plain

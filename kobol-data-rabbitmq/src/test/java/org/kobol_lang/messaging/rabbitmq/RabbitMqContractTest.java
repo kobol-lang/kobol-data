@@ -5,6 +5,7 @@ import com.rabbitmq.client.Connection;
 import org.kobol_lang.messaging.Acknowledgement;
 import org.kobol_lang.messaging.MessageHandler;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 
 import java.time.Duration;
@@ -27,6 +28,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @EnabledIfEnvironmentVariable(named = "KOBOL_RABBITMQ_URL", matches = ".+")
 class RabbitMqContractTest {
 
+    @BeforeAll
+    static void waitForBroker() {
+        RabbitMqTestSupport.awaitBroker(
+            RabbitMqConnectionSettings.fromUri(System.getenv("KOBOL_RABBITMQ_URL"))
+        );
+    }
+
     @Test
     void publishesConsumesRetriesThenAcknowledges() throws Exception {
         RabbitMqTopology topology = topology();
@@ -46,7 +54,11 @@ class RabbitMqContractTest {
             RabbitMqConsumer consumer = new RabbitMqConsumer(settings, handler);
             try {
                 consumer.start();
-                publisher.publish(RabbitMqTestSupport.envelope("m-" + UUID.randomUUID()));
+                publisher.publish(RabbitMqTestSupport.envelope(
+                    "m-" + UUID.randomUUID(),
+                    topology.getExchange(),
+                    topology.getRoutingKey()
+                ));
 
                 assertTrue(acknowledged.await(15L, TimeUnit.SECONDS));
                 assertEquals(2, deliveries.get());
@@ -85,7 +97,11 @@ class RabbitMqContractTest {
             RabbitMqConsumer consumer = new RabbitMqConsumer(settings, handler);
             try {
                 consumer.start();
-                publisher.publish(RabbitMqTestSupport.envelope("m-" + UUID.randomUUID()));
+                publisher.publish(RabbitMqTestSupport.envelope(
+                    "m-" + UUID.randomUUID(),
+                    topology.getExchange(),
+                    topology.getRoutingKey()
+                ));
 
                 assertTrue(processed.await(15L, TimeUnit.SECONDS));
                 RabbitMqTestSupport.await(
@@ -126,7 +142,11 @@ class RabbitMqContractTest {
             RabbitMqConsumer consumer = new RabbitMqConsumer(settings, handler);
             try {
                 consumer.start();
-                publisher.publish(RabbitMqTestSupport.envelope("m-" + UUID.randomUUID()));
+                publisher.publish(RabbitMqTestSupport.envelope(
+                    "m-" + UUID.randomUUID(),
+                    topology.getExchange(),
+                    topology.getRoutingKey()
+                ));
                 assertTrue(entered.await(15L, TimeUnit.SECONDS));
 
                 AtomicReference<Throwable> failure = new AtomicReference<Throwable>();
