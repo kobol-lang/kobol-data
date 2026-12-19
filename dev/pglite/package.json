@@ -1,0 +1,16 @@
+{
+  "name": "@kobol/data-dev-postgres",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "PGlite development server for the kobol-data PostgreSQL contract suite.",
+  "scripts": {
+    "start": "pglite-server --db=./.data --host=127.0.0.1 --port=5433 --max-connections=10",
+    "memory": "pglite-server --host=127.0.0.1 --port=5433 --max-connections=10",
+    "reset": "node ./reset.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.1",
+    "@electric-sql/pglite-socket": "0.3.1"
+  }
+}

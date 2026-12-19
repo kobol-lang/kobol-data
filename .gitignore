@@ -1,0 +1,44 @@
+.gradle/
+.kotlin/
+build/
+out/
+
+# IDE and OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Local secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*private*.asc
+maven-secrets.env
+gradle.publish.key
+gradle.publish.secret
+
+# Logs
+*.log
+*.err.log
+
+# Local PGlite development database
+dev/pglite/.data/
+dev/pglite/node_modules/
+
+# Internal working docs, not published
+TODO.md
+NO-COMMIT*
+WORKLOG.md
+docs/ANALYSIS.md
+docs/IMPLEMENTATION_PLAN.md
+docs/CHALLENGE_FIX_PLAN.md
+docs/*_PLAN.md
+**/*_PLAN.md
+**/*PLAN.md
