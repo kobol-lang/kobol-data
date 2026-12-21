@@ -424,7 +424,7 @@ Diagnostics never include SQL parameters, credentials, entity payloads, or messa
 ## Reference application
 
 `../kobol-capability-examples/order-service` is the first end-to-end consumer of
-these modules. It calls the published `0.1.6-SNAPSHOT` artifacts and wires one
+these modules. It calls the published `0.1.6` artifacts and wires one
 JDBC transaction owner, the transactional outbox, the confirmed RabbitMQ
 publisher, the lease-based relay, the inbox-backed consumer, and OpenTelemetry
 spans. The HTTP layer is the JDK server, not Spring.
